@@ -100,13 +100,22 @@ def render(song, lyrics_text, words_path, content, style, uppercase, beats_per_c
     outs = []
     for i in range(int(count)):
         progress((i + 0.1) / count, desc=f"Rendering video {i + 1} of {int(count)}")
-        out = OUTPUT / f"{stem}_{uuid.uuid4().hex[:6]}.mp4"
+        out = OUTPUT / f"{stem}_v{i + 1}_{uuid.uuid4().hex[:4]}.mp4"
         render_video(_path(song), parse_lyrics(lyrics_text), out, content_dir=content_dir,
                      style=style or "karaoke", beats_per_cut=beats_per_cut, uppercase=bool(uppercase),
                      mix_generated=bool(mix_generated), words_path=words_path or None,
                      fit=FIT_CHOICES.get(fit, "auto"))
         outs.append(str(out))
-    return outs[0], outs
+    labels = [f"Variation {i + 1}" for i in range(len(outs))]
+    picker = gr.Radio(choices=labels, value=labels[0], visible=len(outs) > 1,
+                      label="Preview variation")
+    return outs[0], outs, picker, outs
+
+
+def show_variation(choice, paths):
+    if not choice or not paths:
+        return None
+    return paths[int(choice.split()[-1]) - 1]
 
 
 with gr.Blocks(title="lyricclip") as demo:
@@ -145,12 +154,15 @@ with gr.Blocks(title="lyricclip") as demo:
             btn_render = gr.Button("Render video", variant="primary")
         with gr.Column():
             video = gr.Video(label="Preview")
+            picker = gr.Radio([], label="Preview variation", visible=False)
             files = gr.File(label="Download", file_count="multiple")
+    variations = gr.State([])
 
     btn_lyrics.click(get_lyrics, [song, vocals, model, language, auto_start, start, length, blank],
                      [lyrics, words_state])
     btn_render.click(render, [song, lyrics, words_state, content, style, uppercase,
-                              beats_per_cut, mix_generated, count, fit], [video, files])
+                              beats_per_cut, mix_generated, count, fit], [video, files, picker, variations])
+    picker.change(show_variation, [picker, variations], video)
 
 if __name__ == "__main__":
     check_ffmpeg()
