@@ -123,6 +123,16 @@ app.py            Gradio browser UI
 tests/            pytest (no Whisper needed)
 ```
 
+## Using an NVIDIA GPU (faster transcription)
+
+Without extra setup, transcription runs on the CPU, which works everywhere. To use an NVIDIA graphics card:
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[gpu]"
+```
+
+That installs NVIDIA's cuBLAS and cuDNN libraries (about 1 GB) into the project's environment. lyricclip finds them automatically, and the app shows "Using the GPU" when it works. You also need a recent NVIDIA driver; check with `nvidia-smi`, which should report CUDA 12 or newer. If the GPU fails for any reason, lyricclip falls back to the CPU automatically.
+
 ## Tests
 
 ```bash
