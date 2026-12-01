@@ -49,7 +49,7 @@ def cmd_render(a):
             lf.clip_start = a.start
         render_video(song, lf, target, content_dir=a.content, style=a.style, seed=seed,
                      beats_per_cut=a.beats_per_cut, font=a.font, uppercase=a.uppercase,
-                     mix_generated=a.mix_generated, captions=not a.no_captions,
+                     mix_generated=a.mix_generated, captions=not a.no_captions, fit=a.fit,
                      words_path=words_path_for(lyrics))
 
 
@@ -84,6 +84,9 @@ def main(argv=None):
     r.add_argument("--uppercase", action="store_true")
     r.add_argument("--mix-generated", action="store_true",
                    help="mix built-in abstract visuals in with your footage")
+    r.add_argument("--fit", choices=["auto", "blur", "crop"], default="auto",
+                   help="horizontal clips: blur = sharp clip over a blurred zoomed copy, "
+                        "crop = zoom to fill, auto = blur only for horizontal clips (default)")
     r.add_argument("--no-captions", action="store_true")
     r.add_argument("-o", "--out", help="output .mp4 (default: output/<song>.mp4)")
     r.set_defaults(func=cmd_render)

@@ -23,6 +23,11 @@ from lyricclip.render import check_ffmpeg, render_video
 WORK = Path(tempfile.gettempdir()) / "lyricclip_ui"
 WORK.mkdir(exist_ok=True)
 OUTPUT = Path("output")
+FIT_CHOICES = {
+    "Blurred background (horizontal clips only)": "auto",
+    "Blurred background (all clips)": "blur",
+    "Zoom to fill screen": "crop",
+}
 
 
 def _path(f):
@@ -70,7 +75,7 @@ def get_lyrics(song, vocals, model, language, auto_start, start, length, blank,
 
 @show_errors
 def render(song, lyrics_text, words_path, content, style, uppercase, beats_per_cut,
-           mix_generated, count, progress=gr.Progress()):
+           mix_generated, count, fit, progress=gr.Progress()):
     if not song:
         raise gr.Error("Upload your song first.")
     lyrics_text = lyrics_text or ""
@@ -98,7 +103,8 @@ def render(song, lyrics_text, words_path, content, style, uppercase, beats_per_c
         out = OUTPUT / f"{stem}_{uuid.uuid4().hex[:6]}.mp4"
         render_video(_path(song), parse_lyrics(lyrics_text), out, content_dir=content_dir,
                      style=style or "karaoke", beats_per_cut=beats_per_cut, uppercase=bool(uppercase),
-                     mix_generated=bool(mix_generated), words_path=words_path or None)
+                     mix_generated=bool(mix_generated), words_path=words_path or None,
+                     fit=FIT_CHOICES.get(fit, "auto"))
         outs.append(str(out))
     return outs[0], outs
 
@@ -132,6 +138,8 @@ with gr.Blocks(title="lyricclip") as demo:
             style = gr.Radio(list(STYLES), value="karaoke", label="Caption style")
             uppercase = gr.Checkbox(False, label="UPPERCASE lyrics")
             beats_per_cut = gr.Slider(1, 8, value=4, step=1, label="Cut every N beats")
+            fit = gr.Radio(list(FIT_CHOICES), value=list(FIT_CHOICES)[0],
+                           label="Horizontal clips")
             mix_generated = gr.Checkbox(False, label="Mix generated visuals in with my clips")
             count = gr.Slider(1, 5, value=1, step=1, label="How many variations")
             btn_render = gr.Button("Render video", variant="primary")
@@ -142,7 +150,7 @@ with gr.Blocks(title="lyricclip") as demo:
     btn_lyrics.click(get_lyrics, [song, vocals, model, language, auto_start, start, length, blank],
                      [lyrics, words_state])
     btn_render.click(render, [song, lyrics, words_state, content, style, uppercase,
-                              beats_per_cut, mix_generated, count], [video, files])
+                              beats_per_cut, mix_generated, count, fit], [video, files])
 
 if __name__ == "__main__":
     check_ffmpeg()

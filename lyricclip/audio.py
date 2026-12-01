@@ -23,6 +23,31 @@ def ffprobe_duration(path: str | Path) -> float:
         return 0.0
 
 
+def media_dims(path: str | Path) -> tuple[int, int] | None:
+    """Displayed (width, height) of a video/image, accounting for phone rotation metadata."""
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_streams",
+         "-of", "json", str(path)],
+        capture_output=True, text=True,
+    )
+    try:
+        st = json.loads(out.stdout)["streams"][0]
+        w, h = int(st["width"]), int(st["height"])
+    except (KeyError, IndexError, ValueError, json.JSONDecodeError):
+        return None
+    rot = 0.0
+    try:
+        rot = float(st.get("tags", {}).get("rotate", 0))
+    except ValueError:
+        pass
+    for sd in st.get("side_data_list", []) or []:
+        if "rotation" in sd:
+            rot = float(sd["rotation"])
+    if int(abs(rot)) % 180 == 90:
+        w, h = h, w
+    return w, h
+
+
 def load_mono(path: str | Path, sr: int = SR) -> np.ndarray:
     """Decode any audio file to mono float32 with ffmpeg."""
     proc = subprocess.run(

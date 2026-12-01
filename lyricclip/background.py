@@ -30,6 +30,7 @@ class Segment:
     start: float       # offset into the source (video only)
     duration: float
     loop: bool = False  # source shorter than the segment
+    blur: bool = False  # horizontal source: sharp copy on top of a blurred, zoomed copy
 
 
 def find_media(content_dir: str | Path | None) -> list[Path]:

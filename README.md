@@ -83,7 +83,8 @@ Put clips and photos in `content/`. Each render:
 
 - picks random files and random moments inside them
 - cuts on the beat (it detects the tempo; `--beats-per-cut 2` gives a faster edit)
-- center-crops everything to vertical and adds a slow zoom to photos
+- puts **horizontal clips and photos** on top of a blurred, zoomed copy of themselves, so nothing gets cropped off; vertical clips fill the screen (`--fit crop` zooms everything to fill instead, `--fit blur` blurs everything)
+- adds a slow zoom to vertical photos
 
 With an empty `content/` folder you get built-in generated visuals (fractal zooms, cellular automata, gradients). Add `--mix-generated` to mix them in with your own footage.
 
@@ -99,6 +100,7 @@ Only use footage you have the rights to, such as your own clips or royalty-free 
 | `--count 5` | 5 variations with different random cuts, for A/B testing posts |
 | `--seed 42` | Repeat the exact same random picks |
 | `--start 63.5` | Override `clip_start` without editing the file |
+| `--fit auto\|blur\|crop` | How clips fill the vertical frame (default `auto`: blurred background for horizontal clips only) |
 | `--uppercase` | ALL CAPS lyrics |
 | `--font "Montserrat Black"` | Any font installed on your system |
 | `--content path/` | Use a different footage folder |
