@@ -61,8 +61,9 @@ def get_lyrics(song, vocals, model, language, auto_start, start, length, blank,
     lyrics_path, words_path = job / "song.lyrics.txt", job / "song.words.json"
     progress(0.1, desc="Transcribing — this can take a minute or two")
     make_lyrics(_path(song), lyrics_path, words_path, vocals=_path(vocals) if vocals else None,
-                model=model, language=language.strip() or None,
-                start=None if auto_start else float(start), length=float(length), blank=blank,
+                model=model or "small", language=(language or "").strip() or None,
+                start=None if auto_start else float(start or 0),
+                length=float(length or 15), blank=bool(blank),
                 log=lambda m: progress(0.5, desc=m))
     return lyrics_path.read_text(encoding="utf-8"), str(words_path)
 
@@ -72,6 +73,9 @@ def render(song, lyrics_text, words_path, content, style, uppercase, beats_per_c
            mix_generated, count, progress=gr.Progress()):
     if not song:
         raise gr.Error("Upload your song first.")
+    lyrics_text = lyrics_text or ""
+    count = int(count or 1)
+    beats_per_cut = int(beats_per_cut or 4)
     if not lyrics_text.strip():
         raise gr.Error("Get the lyrics first (or tick 'type lyrics myself').")
     check_ffmpeg()
@@ -93,8 +97,8 @@ def render(song, lyrics_text, words_path, content, style, uppercase, beats_per_c
         progress((i + 0.1) / count, desc=f"Rendering video {i + 1} of {int(count)}")
         out = OUTPUT / f"{stem}_{uuid.uuid4().hex[:6]}.mp4"
         render_video(_path(song), parse_lyrics(lyrics_text), out, content_dir=content_dir,
-                     style=style, beats_per_cut=int(beats_per_cut), uppercase=uppercase,
-                     mix_generated=mix_generated, words_path=words_path or None)
+                     style=style or "karaoke", beats_per_cut=beats_per_cut, uppercase=bool(uppercase),
+                     mix_generated=bool(mix_generated), words_path=words_path or None)
         outs.append(str(out))
     return outs[0], outs
 
